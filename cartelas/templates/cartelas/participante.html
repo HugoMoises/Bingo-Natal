@@ -13,10 +13,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand"><span class="brand-icon"><img src="{% static 'cartelas/avatar-familialucio.jpeg' %}" alt=""></span> Família Lucio</div>
-      <nav class="account-links">
-        <a class="nav-link" href="{% url 'sorteador' %}">Sorteador</a>
-        {% include 'cartelas/conta_links.html' %}
-      </nav>
+      {% include 'cartelas/navegacao.html' with pagina_atual='cartelas' %}
     </div>
   </header>
   <main class="participant">

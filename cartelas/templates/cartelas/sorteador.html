@@ -20,10 +20,7 @@
         </span>
         <span>Família Lucio</span>
       </div>
-      <nav class="account-links">
-        <a class="nav-link" href="{% url 'pagina-cartelas' %}">Área das cartelas</a>
-        {% include 'cartelas/conta_links.html' %}
-      </nav>
+      {% include 'cartelas/navegacao.html' with pagina_atual='sorteador' %}
     </div>
   </header>
   <main>

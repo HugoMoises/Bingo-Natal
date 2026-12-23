@@ -39,6 +39,10 @@ button { font: inherit; }
 .account-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .account-links form { margin: 0; }
 .account-links button { background: transparent; cursor: pointer; }
+.desktop-nav { display: flex; align-items: center; gap: 8px; }
+.mobile-menu { display: none; }
+.mobile-menu summary { list-style: none; cursor: pointer; }
+.mobile-menu summary::-webkit-details-marker { display: none; }
 .plain-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .plain-fieldset:disabled .button { opacity: .48; cursor: not-allowed; }
 .account-hint { margin-top: 12px; color: var(--muted); font-size: 14px; }
@@ -148,6 +152,15 @@ footer { color: #738076; text-align: center; padding-top: 25px; font-size: 12px;
 @media (max-width: 600px) {
   :root { --tile: clamp(108px, 34vw, 160px); --gap: 10px; }
   .topbar-inner { min-height: 66px; padding: 6px 16px; }
+  .topbar { position: relative; z-index: 5; }
+  .desktop-nav { display: none; }
+  .mobile-menu { display: block; position: relative; }
+  .mobile-menu summary { display: flex; align-items: center; gap: 6px; padding: 9px 10px; border: 1px solid #cbd4c9; border-radius: 10px; color: var(--green); font-size: 14px; font-weight: 650; }
+  .mobile-menu summary svg { width: 21px; height: 21px; }
+  .mobile-menu-links { position: absolute; right: 0; top: calc(100% + 8px); min-width: 170px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: #fffefa; border: 1px solid #cbd4c9; border-radius: 12px; box-shadow: 0 8px 20px #19372e26; }
+  .mobile-menu-links .account-links { flex-direction: column; align-items: stretch; }
+  .mobile-menu-links .nav-link { display: block; width: 100%; text-align: left; }
+  .mobile-menu summary:focus-visible { outline: 3px solid #b78739; outline-offset: 3px; }
   .brand-icon { width: 54px; height: 54px; }
   main { padding: 0 16px 20px; }
   .intro { padding: 27px 0 20px; }
