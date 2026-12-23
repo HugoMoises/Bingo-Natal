@@ -72,22 +72,3 @@ A assinatura ordenada das 16 imagens tem restrição única no banco. A geraçã
 
 Para testar também a concorrência com SQLite em arquivo, configure `DJANGO_TEST_DB` para um caminho de teste inexistente antes de executar os testes. O Django cria e remove esse banco.
 
-## Hospedagem futura
-
-### PostgreSQL e fotos na Vercel
-
-Sem `DATABASE_URL`, o projeto usa SQLite localmente. Configure `DATABASE_URL` com a conexão PostgreSQL fornecida pelo Neon ou outro provedor. Na Vercel, a aplicação exige essa variável e usa SSL. Em ambientes locais com PostgreSQL, a URL também pode incluir `sslmode=require`.
-
-Sem `BINGO_STORAGE`, o ambiente local usa `media/`. Na Vercel, o armazenamento muda para Blob automaticamente. Crie uma loja **Public** no Vercel Blob e conecte-a ao projeto. Configure `BLOB_READ_WRITE_TOKEN` nas variáveis de ambiente ou a autenticação OIDC com `BLOB_STORE_ID`. As URLs públicas das fotos ficam acessíveis a qualquer pessoa que as conheça. O limite de upload permanece 3 MiB por foto.
-
-Para testar o Blob localmente, configure `BINGO_STORAGE=vercel` e as credenciais do Blob no ambiente. Nunca envie tokens ao Git. Para voltar ao armazenamento local, use `BINGO_STORAGE=local` com um banco que contenha caminhos locais.
-
-Em um banco novo, execute `python manage.py migrate` com `DATABASE_URL` apontando para o banco desejado. Para levar o bingo existente, exporte primeiro os dados do SQLite local com `python manage.py dumpdata cartelas --indent 2 -o cartelas-export.json`. Após migrar o PostgreSQL vazio, importe com `python manage.py loaddata cartelas-export.json` usando a conexão de destino. O arquivo contém caminhos locais e pode conter dados de participantes. Guarde-o fora do Git.
-
-Depois de importar os dados, na máquina que contém a pasta `media/`, configure a conexão PostgreSQL de destino, `BINGO_STORAGE=vercel` e as credenciais do Blob. Confira a quantidade de fotos com `python manage.py enviar_fotos_blob`. Execute `python manage.py enviar_fotos_blob --executar` para copiá-las e atualizar as URLs no banco. O comando preserva os arquivos locais e pode ser executado novamente. Use `--media-root CAMINHO` se necessário. Faça backup antes de importar dados de um bingo existente.
-
-Use bancos separados para Preview e Production. Após configurar as variáveis, execute as migrações antes de liberar o site. Os comandos acima usam as variáveis do processo; arquivos `.env` não são carregados automaticamente.
-
-Configure `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` e `DJANGO_ALLOWED_HOSTS` no ambiente de produção. Será necessário configurar HTTPS, arquivos estáticos e armazenamento persistente de mídia e banco. O servidor de desenvolvimento não deve ser usado em produção.
-
-As rotas de organização são públicas por definição do projeto. Em uma rede pública, restrinja o acesso à organização antes de publicar o sistema.
