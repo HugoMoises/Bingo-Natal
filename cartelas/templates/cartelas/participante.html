@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha cartela — Família Lucio</title>
+  <link rel="stylesheet" href="{% static 'cartelas/styles.css' %}">
+  <script src="{% static 'cartelas/api.js' %}" defer></script>
+  <script src="{% static 'cartelas/participante.js' %}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-icon"><img src="{% static 'cartelas/avatar-familialucio.jpeg' %}" alt=""></span> Família Lucio</div>
+      <nav class="account-links">
+        <a class="nav-link" href="{% url 'sorteador' %}">Sorteador</a>
+        {% include 'cartelas/conta_links.html' %}
+      </nav>
+    </div>
+  </header>
+  <main class="participant">
+    <section class="intro"><div class="eyebrow">BINGO EM FAMÍLIA</div><h1>Minha cartela</h1>
+      <p>Gere sua cartela ou recupere uma cartela existente pelo código.</p></section>
+    <section id="entry" class="controls">
+      <button id="generate" class="button primary" type="button">Gerar minha cartela</button>
+      <form id="recover-form" class="actions">
+        <input id="recover-code" aria-label="Código da cartela" placeholder="Código de 6 caracteres" required>
+        <button class="button secondary">Recuperar</button>
+      </form>
+    </section>
+    <section id="card" hidden>
+      <p class="card-code">Código de recuperação <strong id="card-code"></strong></p>
+      <div id="grid" class="card-grid"></div>
+      <button id="verify" class="button secondary" type="button">Verificar bingo</button>
+    </section>
+    <p id="message" class="notice" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="confirm" class="winner-modal confirm-modal">
+    <h2>Gerar sua cartela?</h2>
+    <p>Você receberá uma cartela única com 16 imagens. Guarde o código para recuperá-la.</p>
+    <div class="actions">
+      <button id="cancel" class="button secondary" type="button">Cancelar</button>
+      <button id="confirm-generate" class="button primary" type="button">Confirmar</button>
+    </div>
+  </dialog>
+</body>
+</html>

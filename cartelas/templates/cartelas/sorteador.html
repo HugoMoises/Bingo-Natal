@@ -1,0 +1,117 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>Roleta Família Lucio</title>
+  <link rel="stylesheet" href="{% static 'cartelas/styles.css' %}">
+  <script src="{% static 'cartelas/api.js' %}" defer></script>
+  <script src="{% static 'cartelas/sorteador.js' %}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <span class="brand-fallback">FL</span>
+          <img src="{% static 'cartelas/avatar-familialucio.jpeg' %}" alt="" onerror="this.hidden = true">
+        </span>
+        <span>Família Lucio</span>
+      </div>
+      <nav class="account-links">
+        <a class="nav-link" href="{% url 'pagina-cartelas' %}">Área das cartelas</a>
+        {% include 'cartelas/conta_links.html' %}
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> SORTEADOR DE IMAGENS</div>
+      <h1>Natal Família Lucio</h1>
+      <p>Adicione suas fotos e deixe a sorte escolher a próxima vencedora.</p>
+    </section>
+    <section class="stage" aria-label="Carrossel do sorteio">
+      <div class="stage-top">
+        <span class="stage-label"><span class="live-dot"></span> CARROSSEL</span>
+        <span id="stage-status" class="stage-status">Aguardando fotos</span>
+      </div>
+      <div class="viewport" id="viewport">
+        <div id="empty-art" class="empty-art" aria-hidden="true">
+          <svg viewBox="0 0 340 210" class="illustration">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8bb75"/><stop offset="1" stop-color="#bb8057"/></linearGradient>
+              <clipPath id="photo-clip"><rect x="102" y="38" width="136" height="133" rx="7"/></clipPath>
+            </defs>
+            <g transform="rotate(-13 113 108)"><rect x="52" y="43" width="114" height="129" rx="12" fill="#244c44" stroke="#668679" stroke-width="2"/><path d="m61 146 30-36 24 24 17-19 25 32" fill="#547466"/><circle cx="130" cy="72" r="10" fill="#9b9e77"/></g>
+            <g transform="rotate(13 231 108)"><rect x="174" y="43" width="114" height="129" rx="12" fill="#244c44" stroke="#668679" stroke-width="2"/><path d="m184 144 28-36 23 25 17-19 25 31" fill="#547466"/><circle cx="251" cy="72" r="10" fill="#9b9e77"/></g>
+            <rect x="94" y="29" width="152" height="151" rx="13" fill="#16382f" stroke="#e0b771" stroke-width="2"/>
+            <g clip-path="url(#photo-clip)"><rect x="102" y="38" width="136" height="133" fill="url(#sky)"/><circle cx="200" cy="72" r="17" fill="#f7db9e"/><path d="M92 139 143 78 185 130 211 100 249 143 249 183 92 183Z" fill="#527763"/><path d="m92 159 51-43 41 32 29-24 36 30v29H92Z" fill="#315749"/></g>
+            <path d="M35 60v14m-7-7h14M300 136v12m-6-6h12M275 20v10m-5-5h10" stroke="#d8ae69" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="63" cy="24" r="2" fill="#d8ae69"/><circle cx="311" cy="86" r="2" fill="#d8ae69"/>
+          </svg>
+        </div>
+        <div id="track" class="track" aria-hidden="true"></div>
+        <div id="focus" class="focus" aria-hidden="true" hidden></div>
+      </div>
+      <div class="stage-bottom"><span class="stage-line"></span><span id="stage-hint">Suas fotos aparecerão aqui</span><span class="stage-line"></span></div>
+    </section>
+    <section class="controls" aria-label="Controles do sorteio">
+      <div class="control-heading">
+        <div><h2>Preparar sorteio</h2><p>Fotos JPG, PNG ou WEBP de até 3 MiB cada.</p></div>
+        <div class="count"><span class="count-number" id="count">0</span><span id="count-label">fotos disponíveis</span></div>
+      </div>
+      {% if not eh_organizador %}<p class="account-hint">Entre com uma conta de organizador para usar os controles.</p>{% endif %}
+      <fieldset class="plain-fieldset" {% if not eh_organizador %}disabled{% endif %}>
+      <div class="actions">
+        <button id="add" class="button secondary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m4 16 5-5 4 4 3-3 5 5M16 8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Adicionar foto
+        </button>
+        <button id="folder" class="button secondary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          Carregar pasta
+        </button>
+        <button id="draw" class="button primary" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 4 12 8-12 8V4Z" fill="currentColor"/></svg>
+          <span id="draw-label">Sortear</span>
+        </button>
+        <button id="reset" class="button secondary" type="button">Resetar bingo</button>
+      </div>
+      <input id="files" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+      <input id="directory" type="file" webkitdirectory multiple hidden>
+      </fieldset>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    </section>
+    <section class="controls">
+      <h2>Histórico de sorteios</h2>
+      <div id="history" class="history"></div>
+    </section>
+    <section class="controls">
+      <h2>Conferir cartela</h2>
+      <fieldset class="plain-fieldset" {% if not eh_organizador %}disabled{% endif %}>
+      <form id="check-form" class="actions">
+        <input id="check-code" placeholder="Código da cartela" required aria-label="Código da cartela">
+        <button class="button secondary">Conferir</button>
+      </form>
+      </fieldset>
+      <p id="check-result" role="status"></p>
+    </section>
+    <section id="winner" class="winner" hidden aria-live="polite">
+      <img id="winner-image" alt="Foto vencedora">
+      <div><div class="eyebrow">RESULTADO</div><h2>Foto sorteada</h2><p id="winner-name"></p></div>
+    </section>
+    <p id="finished" class="finished" role="status" hidden>Todos os sorteios foram concluídos. Adicione novas fotos para sortear novamente.</p>
+    <footer>As fotos e os sorteios ficam registrados no servidor.</footer>
+  </main>
+  <dialog id="winner-modal" class="winner-modal" aria-labelledby="modal-title">
+    <div class="modal-heading">
+      <h2 id="modal-title">Foto sorteada</h2>
+      <button id="close-modal" class="close-modal" type="button" aria-label="Fechar foto sorteada" autofocus>×</button>
+    </div>
+    <img id="modal-image" class="modal-image" alt="Foto vencedora">
+    <p id="modal-name" class="modal-name"></p>
+  </dialog>
+</body>
+</html>
