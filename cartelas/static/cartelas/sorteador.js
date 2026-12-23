@@ -3,6 +3,7 @@
   const el = id => document.getElementById(id);
   let state = { imagens: [], historico: [], restantes: 0 };
   let busy = false, position = 0, sequence = [], tiles = [], size = 180, step = 194, radius = 0;
+  let uploadController = null;
   const track = el("track"), viewport = el("viewport");
   const mod = (n, length) => ((n % length) + length) % length;
 
@@ -97,17 +98,45 @@
   }
   async function upload(files) {
     await run(async () => {
-      let ok = 0, errors = 0;
+      let ok = 0, errors = 0, firstError = "";
+      uploadController = new AbortController();
+      el("cancel-upload").hidden = false;
+      let processed = 0;
+      try {
       for (const file of files) {
-        if (!/\.(jpe?g|png|webp)$/i.test(file.name) || file.size > 3 * 1024 * 1024) { errors++; continue; }
+        if (uploadController.signal.aborted) break;
+        el("notice").textContent = `Enviando ${processed + 1} de ${files.length} fotos…`;
+        processed++;
+        if (!/\.(jpe?g|png|webp)$/i.test(file.name) || file.size > 3 * 1024 * 1024) {
+          errors++;
+          firstError ||= "Use JPG, PNG ou WEBP de até 3 MiB.";
+          continue;
+        }
         const data = new FormData();
         data.append("arquivo", file);
-        try { await bingoAPI("imagens/", data); ok++; }
-        catch { errors++; }
+        let photo;
+        try { photo = await bingoAPI("imagens/", data, uploadController.signal); }
+        catch (error) {
+          if (uploadController.signal.aborted) break;
+          errors++;
+          firstError ||= error.message;
+          continue;
+        }
+        ok++;
+        if (photo.id && !state.imagens.some(item => item.id === photo.id)) {
+          state.imagens.push(photo);
+          state.restantes++;
+          renderState();
+        }
       }
+      const canceled = uploadController.signal.aborted;
       await refresh();
-      el("notice").textContent = `${ok} imagem(ns) cadastrada(s). ${errors} arquivo(s) ignorado(s) ou com erro.`;
+      el("notice").textContent = `${ok} imagem(ns) cadastrada(s). ${errors} arquivo(s) com erro.${canceled ? " Envio interrompido." : ""}${firstError ? " " + firstError : ""}`;
       el("notice").classList.toggle("feedback-error", errors > 0);
+      } finally {
+        uploadController = null;
+        el("cancel-upload").hidden = true;
+      }
     });
   }
   function animate(winner, available) {
@@ -142,6 +171,7 @@
   }));
   el("add").onclick = () => el("files").click();
   el("folder").onclick = () => el("directory").click();
+  el("cancel-upload").onclick = () => uploadController?.abort();
   for (const id of ["files", "directory"]) el(id).onchange = () => {
     const files = Array.from(el(id).files);
     el(id).value = "";
