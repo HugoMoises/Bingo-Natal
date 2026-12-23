@@ -46,6 +46,7 @@
     paint();
   }
   function controls() {
+    if (!el("add")) return;
     for (const id of ["add", "folder", "reset", "files", "directory"]) el(id).disabled = busy;
     el("draw").disabled = busy || !state.restantes;
     el("count").textContent = state.restantes;
@@ -87,12 +88,19 @@
     if (busy) return;
     busy = true;
     controls();
-    el("notice").textContent = "";
-    el("notice").classList.remove("feedback-error");
+    const notice = el("notice");
+    if (notice) {
+      notice.textContent = "";
+      notice.classList.remove("feedback-error");
+    }
     try { await action(); }
     catch (error) {
-      el("notice").textContent = error.message;
-      el("notice").classList.add("feedback-error");
+      if (notice) {
+        notice.textContent = error.message;
+        notice.classList.add("feedback-error");
+      } else {
+        el("stage-status").textContent = "Não foi possível carregar o sorteio.";
+      }
     }
     finally { busy = false; controls(); }
   }
@@ -157,6 +165,7 @@
       requestAnimationFrame(frame);
     });
   }
+  if (el("add")) {
   el("draw").addEventListener("click", () => run(async () => {
     const fresh = await bingoAPI("estado/");
     const drawn = new Set(fresh.historico.map(p => p.id));
@@ -202,6 +211,7 @@
       }
     });
   };
+  }
   el("close-modal").onclick = () => el("winner-modal").close();
   window.addEventListener("resize", () => { measure(); paint(); });
   void run(refresh);

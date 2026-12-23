@@ -146,6 +146,23 @@ class GeracaoCartelaTests(TestCase):
         self.assertEqual(self.client.get("/logout/").status_code, 405)
         self.assertEqual(self.client.post("/logout/").status_code, 302)
 
+    def test_controles_visiveis_apenas_para_organizador(self):
+        def verificar_visibilidade(organizador):
+            pagina = self.client.get("/")
+            self.assertContains(pagina, "Histórico de sorteios")
+            for titulo in ("Preparar sorteio", "Conferir cartela"):
+                if organizador:
+                    self.assertContains(pagina, titulo)
+                else:
+                    self.assertNotContains(pagina, titulo)
+
+        verificar_visibilidade(False)
+        usuario = get_user_model().objects.create_user(username="comum")
+        self.client.force_login(usuario)
+        verificar_visibilidade(False)
+        self.client.force_login(self.criar_organizador())
+        verificar_visibilidade(True)
+
     def test_login_sessao_e_limite_imagem(self):
         usuario = self.criar_organizador()
         client = APIClient(enforce_csrf_checks=True)
